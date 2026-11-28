@@ -431,6 +431,29 @@ Paint stroke(Color c, double w) => Paint()
 /// Ortalanmış kısa yazı (mantıksal birimlerle).
 void drawLabel(Canvas c, String s, Offset center, double size, Color color, {FontWeight weight = FontWeight.w700}) {
   if (s.isEmpty) return;
+  // Koyu yazı, tahtanın dışında (koyu lacivert sahne zemininde) okunmuyordu
+  // (Kilim ve Lale Bahçesi ipucu sayıları, Boya/Çömlek etiketleri): koyu
+  // renkli yazının altına açık bir hâle çizilir; açık zeminde de zararsızdır.
+  if (color.computeLuminance() < 0.4) {
+    final halo = TextPainter(
+      text: TextSpan(
+        text: s,
+        style: TextStyle(
+          fontSize: size,
+          fontWeight: weight,
+          height: 1.0,
+          foreground: Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = size * 0.22
+            ..strokeJoin = StrokeJoin.round
+            ..color = const Color(0xFFF4F1EA),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+    )..layout();
+    halo.paint(c, center - Offset(halo.width / 2, halo.height / 2));
+  }
   final tp = TextPainter(
     text: TextSpan(text: s, style: TextStyle(fontSize: size, color: color, fontWeight: weight, height: 1.0)),
     textDirection: TextDirection.ltr,

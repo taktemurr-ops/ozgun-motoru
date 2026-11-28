@@ -239,11 +239,15 @@ class _SesViewState extends State<_SesView> with Clock {
       bottom: Column(mainAxisSize: MainAxisSize.min, children: [
         _arrow(0, Icons.keyboard_arrow_up),
         const SizedBox(height: 6),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          _arrow(3, Icons.keyboard_arrow_left),
-          const SizedBox(width: 86),
-          _arrow(1, Icons.keyboard_arrow_right),
-        ]),
+        // Yön tuşları labirentle aynı yönde: RTL'de sağ/sol yer değiştirmesin.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _arrow(3, Icons.keyboard_arrow_left),
+            const SizedBox(width: 86),
+            _arrow(1, Icons.keyboard_arrow_right),
+          ]),
+        ),
         const SizedBox(height: 6),
         _arrow(2, Icons.keyboard_arrow_down),
       ]),

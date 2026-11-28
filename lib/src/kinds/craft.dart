@@ -627,7 +627,8 @@ class _EbruViewState extends State<_EbruView> with Clock {
         },
         paint: (c) {
           _paintEbru(c, n, g, const Offset(1, 1), 1);
-          final arrow = fill(OColors.ink.withValues(alpha: 0.55));
+          // Tahta dışındaki kaydırma okları koyu zeminde görünür olsun (açık renk).
+          final arrow = fill(const Color(0xFFF4F1EA).withValues(alpha: 0.75));
           void tri(Offset m, int dir) {
             final a = dir * math.pi / 2;
             Offset pt(double dx, double dy) => m + Offset(dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a));
