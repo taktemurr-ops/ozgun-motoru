@@ -67,7 +67,7 @@ Widget _host(Widget child, String lang) => MaterialApp(
       theme: ThemeData(
         brightness: Brightness.light,
         fontFamily: lang == 'ar' ? 'Noto Naskh Arabic' : (lang == 'ja' ? 'Noto Sans CJK JP' : 'Roboto'),
-        textTheme: const TextTheme().apply(fontFamilyFallback: const ['Noto Color Emoji', 'Noto Sans CJK JP', 'Noto Naskh Arabic', 'Roboto']),
+        fontFamilyFallback: const ['Noto Color Emoji', 'Noto Naskh Arabic', 'Noto Sans CJK JP', 'Roboto'],
         extensions: [StudioLook.fromSeed(const Color(0xFF3A86C8))],
       ),
       builder: (context, ch) => DefaultTextStyle.merge(
