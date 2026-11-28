@@ -23,3 +23,33 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test --reporter expanded
+
+  shots:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - run: sudo apt-get install -y fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji >/dev/null 2>&1 || true
+      - run: flutter pub get
+      - name: Görüntüler
+        run: flutter test test/shots_test.dart --tags shots --run-skipped --reporter expanded 2>&1 | tail -40 || true
+      - name: Görüntüleri günlüğe yaz (küçük JPEG, base64)
+        if: always()
+        run: |
+          python3 -m pip install -q pillow >/dev/null 2>&1 || true
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('build/shots/*.png')):
+              im = Image.open(f).convert('RGB')
+              im.thumbnail((640, 640))
+              b = io.BytesIO()
+              im.save(b, 'JPEG', quality=60)
+              print('SHOT|' + os.path.basename(f)[:-4] + '|' + base64.b64encode(b.getvalue()).decode())
+          PY
