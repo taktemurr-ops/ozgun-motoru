@@ -28,7 +28,7 @@ class AsikLevel {
     final n = math.min(4 + d ~/ 2, 9);
     final bones = <(double, double)>[];
     // Sıra: halkanın ortasında yatay çizgi; zor bölümlerde ikinci sıra ve dağınık.
-    final rows = d >= 6 ? 2 : 1;
+    final rows = d >= 8 ? 2 : 1;
     for (var i = 0; i < n; i++) {
       final row = rows == 2 ? i % 2 : 0;
       final perRow = rows == 2 ? (n / 2).ceil() : n;
@@ -42,8 +42,8 @@ class AsikLevel {
       if (d >= 4) (30 + r.nextDouble() * 40, 92 + r.nextDouble() * 6, 3.5),
       if (d >= 9) (20 + r.nextDouble() * 60, 80, 3.0),
     ];
-    final need = math.max(2, (n * (d <= 3 ? 0.5 : 0.65)).round());
-    final throws = math.max(3, 3 + n ~/ 2 - d ~/ 4);
+    final need = math.max(2, (n * (d <= 3 ? 0.5 : 0.55)).round());
+    final throws = math.max(4, 3 + n ~/ 2 - d ~/ 5) + (rows == 2 ? 1 : 0);
     return AsikLevel(bones, stones, throws, need, r.nextInt(1 << 30));
   }
 }
