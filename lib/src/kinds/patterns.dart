@@ -239,7 +239,7 @@ const List<Color> _girihColors = [
   Color(0xFFB23A48), // papyon
 ];
 
-void _drawGirihTile(Canvas c, GTile t, Offset Function(GPt) map, {bool straps = true}) {
+void _drawGirihTile(Canvas c, GTile t, Offset Function(GirihPt) map, {bool straps = true}) {
   final path = Path();
   for (var i = 0; i < t.v.length; i++) {
     final o = map(t.v[i]);
@@ -296,8 +296,8 @@ class _GirihViewState extends State<_GirihView> with Clock {
   }
 
   static const double _m = 0.4;
-  Offset _map(GPt p) => Offset(p.x - minX + _m, maxY - p.y + _m);
-  GPt _unmap(Offset o) => GPt(o.dx - _m + minX, maxY - (o.dy - _m));
+  Offset _map(GirihPt p) => Offset(p.x - minX + _m, maxY - p.y + _m);
+  GirihPt _unmap(Offset o) => GirihPt(o.dx - _m + minX, maxY - (o.dy - _m));
 
   int get left => lv.holes.length - placed.length;
 
@@ -416,7 +416,7 @@ class _GirihChipPainter extends CustomPainter {
   _GirihChipPainter(this.type, this.rot);
   @override
   void paint(Canvas canvas, Size size) {
-    final t = girihBuild(type, const GPt(0, 0), rot, 0);
+    final t = girihBuild(type, const GirihPt(0, 0), rot, 0);
     final c = t.center;
     var r = 0.0;
     for (final p in t.v) {

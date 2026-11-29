@@ -212,14 +212,14 @@ bool checkKolamLevel(KolamLevel lv) {
 // Beş girih karosu (kenar boyu 1, açılar 36°'nin katları). Karolar kenar kenara eklenerek bir yama büyütülür;
 // bazı karolar çıkarılır, oyuncu doğru karoyu doğru açıyla boşluğa koyar.
 
-class GPt {
+class GirihPt {
   final double x, y;
-  const GPt(this.x, this.y);
-  GPt operator +(GPt o) => GPt(x + o.x, y + o.y);
-  GPt operator -(GPt o) => GPt(x - o.x, y - o.y);
-  GPt operator *(double k) => GPt(x * k, y * k);
+  const GirihPt(this.x, this.y);
+  GirihPt operator +(GirihPt o) => GirihPt(x + o.x, y + o.y);
+  GirihPt operator -(GirihPt o) => GirihPt(x - o.x, y - o.y);
+  GirihPt operator *(double k) => GirihPt(x * k, y * k);
   double get len => math.sqrt(x * x + y * y);
-  bool near(GPt o, [double e = 1e-6]) => (x - o.x).abs() < e && (y - o.y).abs() < e;
+  bool near(GirihPt o, [double e = 1e-6]) => (x - o.x).abs() < e && (y - o.y).abs() < e;
 }
 
 /// İç açılar (36° biriminde): ongen, beşgen, eşkenar dörtgen, uzun altıgen, papyon.
@@ -231,32 +231,32 @@ const List<List<int>> kGirihAngles = [
   [2, 2, 6, 2, 2, 6],
 ];
 
-GPt girihUnit(int h) {
+GirihPt girihUnit(int h) {
   final a = (h % 10) * math.pi / 5;
-  return GPt(math.cos(a), math.sin(a));
+  return GirihPt(math.cos(a), math.sin(a));
 }
 
 class GTile {
   final int type;
-  final List<GPt> v;
+  final List<GirihPt> v;
   final List<int> heading; // kenar i: v[i] -> v[i+1] yönü (36° birimi)
   const GTile(this.type, this.v, this.heading);
   int get rot => heading[0] % 10;
-  GPt get center {
+  GirihPt get center {
     var sx = 0.0, sy = 0.0;
     for (final p in v) {
       sx += p.x;
       sy += p.y;
     }
-    return GPt(sx / v.length, sy / v.length);
+    return GirihPt(sx / v.length, sy / v.length);
   }
 }
 
 /// [type] karosunu, s numaralı kenarı [p0]'dan [h] yönünde başlayacak biçimde kurar.
-GTile girihBuild(int type, GPt p0, int h, int s) {
+GTile girihBuild(int type, GirihPt p0, int h, int s) {
   final a = kGirihAngles[type];
   final n = a.length;
-  final v = List<GPt>.filled(n, p0);
+  final v = List<GirihPt>.filled(n, p0);
   final hd = List<int>.filled(n, 0);
   var p = p0, hh = h;
   for (var i = 0; i < n; i++) {
@@ -272,7 +272,7 @@ GTile girihBuild(int type, GPt p0, int h, int s) {
 /// Oyuncunun seçtiği karo ve açı [hole] ile aynı yere oturuyor mu?
 bool girihMatches(GTile hole, int type, int rot) {
   if (hole.type != type && kGirihAngles[type].length != hole.v.length) return false;
-  final t = girihBuild(type, const GPt(0, 0), rot, 0);
+  final t = girihBuild(type, const GirihPt(0, 0), rot, 0);
   final c1 = hole.center, c2 = t.center;
   for (final p in t.v) {
     final q = p - c2 + c1;
@@ -281,7 +281,7 @@ bool girihMatches(GTile hole, int type, int rot) {
   return hole.v.length == t.v.length;
 }
 
-bool _inPoly(GPt p, List<GPt> poly) {
+bool _inPoly(GirihPt p, List<GirihPt> poly) {
   var c = false;
   for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     final a = poly[i], b = poly[j];
@@ -290,10 +290,10 @@ bool _inPoly(GPt p, List<GPt> poly) {
   return c;
 }
 
-double _cross(GPt o, GPt a, GPt b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+double _cross(GirihPt o, GirihPt a, GirihPt b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
 
 /// Kenarlar uç noktalar dışında kesişiyor ya da üst üste biniyorsa true.
-bool _segClash(GPt a, GPt b, GPt c, GPt d) {
+bool _segClash(GirihPt a, GirihPt b, GirihPt c, GirihPt d) {
   const e = 1e-7;
   final same = (a.near(c, 1e-6) && b.near(d, 1e-6)) || (a.near(d, 1e-6) && b.near(c, 1e-6));
   if (same) return false;
@@ -301,7 +301,7 @@ bool _segClash(GPt a, GPt b, GPt c, GPt d) {
   if (d1.abs() < e && d2.abs() < e) {
     // Aynı doğru üzerinde: izdüşüm örtüşmesi.
     final ux = b.x - a.x, uy = b.y - a.y;
-    double t(GPt p) => ((p.x - a.x) * ux + (p.y - a.y) * uy) / (ux * ux + uy * uy);
+    double t(GirihPt p) => ((p.x - a.x) * ux + (p.y - a.y) * uy) / (ux * ux + uy * uy);
     final t1 = t(c), t2 = t(d);
     final lo = math.max(0.0, math.min(t1, t2)), hi = math.min(1.0, math.max(t1, t2));
     return hi - lo > 1e-4;
@@ -310,7 +310,7 @@ bool _segClash(GPt a, GPt b, GPt c, GPt d) {
   return false;
 }
 
-List<GPt> _samples(GTile t) {
+List<GirihPt> _samples(GTile t) {
   final c = t.center;
   return [c, for (final p in t.v) c + (p - c) * 0.6, for (var i = 0; i < t.v.length; i++) c + ((t.v[i] + t.v[(i + 1) % t.v.length]) * 0.5 - c) * 0.7];
 }
@@ -331,7 +331,7 @@ bool girihOverlap(GTile a, GTile b) {
   return false;
 }
 
-String _vk(GPt p) => '${(p.x * 1000).round()},${(p.y * 1000).round()}';
+String _vk(GirihPt p) => '${(p.x * 1000).round()},${(p.y * 1000).round()}';
 
 bool girihShareEdge(GTile a, GTile b) {
   for (var i = 0; i < a.v.length; i++) {
@@ -352,7 +352,7 @@ class GirihLevel {
 GirihLevel? makeGirihLevel(int d, SeededRandom r) {
   final target = 6 + d * 2;
   final nHoles = _cl(1 + (d + 1) ~/ 2 + (d > 6 ? 1 : 0), 2, 8);
-  final tiles = <GTile>[girihBuild(0, const GPt(0, 0), r.nextInt(10), 0)];
+  final tiles = <GTile>[girihBuild(0, const GirihPt(0, 0), r.nextInt(10), 0)];
   final angle = <String, int>{};
   void addAngles(GTile t) {
     final a = kGirihAngles[t.type];
@@ -388,7 +388,7 @@ GirihLevel? makeGirihLevel(int d, SeededRandom r) {
     edges.sort((x, y) => (x[0] as double).compareTo(y[0] as double));
     var placed = false;
     for (var ei = 0; ei < edges.length && ei < 6 && !placed; ei++) {
-      final a = edges[ei][1] as GPt, b = edges[ei][2] as GPt;
+      final a = edges[ei][1] as GirihPt, b = edges[ei][2] as GirihPt;
       final h = ((edges[ei][3] as int) + 5) % 10;
       for (var tries = 0; tries < 6 && !placed; tries++) {
         final type = r.weighted(weights);
@@ -474,9 +474,9 @@ bool checkGirihLevel(GirihLevel lv) {
 }
 
 /// Karonun girih şeritleri: her kenar ortasından 54°'lik iki çizgi, köşede komşu kenarınkiyle buluşur.
-List<List<GPt>> girihStraps(GTile t) {
+List<List<GirihPt>> girihStraps(GTile t) {
   final n = t.v.length;
-  final out = <List<GPt>>[];
+  final out = <List<GirihPt>>[];
   final c = t.center;
   for (var i = 0; i < n; i++) {
     final a = t.v[i], b = t.v[(i + 1) % n], q = t.v[(i + 2) % n];
@@ -485,7 +485,7 @@ List<List<GPt>> girihStraps(GTile t) {
     final ang = kGirihAngles[t.type][(i + 1) % n] * math.pi / 5;
     final half = ang / 2;
     final gamma = math.pi - half - 54 * math.pi / 180;
-    GPt x;
+    GirihPt x;
     if (gamma <= 0.2) {
       x = c;
     } else {
@@ -493,7 +493,7 @@ List<List<GPt>> girihStraps(GTile t) {
       final u1 = (a - b) * (1 / (a - b).len), u2 = (q - b) * (1 / (q - b).len);
       var bis = u1 + u2;
       if (bis.len < 1e-6) {
-        bis = GPt(-u1.y, u1.x);
+        bis = GirihPt(-u1.y, u1.x);
       }
       bis = bis * (1 / bis.len);
       if (ang > math.pi) bis = bis * -1;
@@ -1217,4 +1217,4 @@ int hennaNearest(HennaLevel lv, double x, double y, {double lim = 0.32}) {
 }
 
 /// Nokta karonun içinde mi?
-bool girihContains(GTile t, GPt p) => _inPoly(p, t.v);
+bool girihContains(GTile t, GirihPt p) => _inPoly(p, t.v);
