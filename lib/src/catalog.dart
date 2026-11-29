@@ -1,4 +1,5 @@
 import 'core.dart';
+import 'kinds/asik.dart';
 import 'kinds/access.dart';
 import 'kinds/atelier.dart';
 import 'kinds/craft.dart';
@@ -41,6 +42,7 @@ const Map<String, OzgunKind> kOzgunKinds = {
   'comlek': ComlekKind(),
   'karagoz': KaraKind(),
   'hoca': HocaKind(),
+  'asik': AsikKind(),
   'mozrest': MozaikKind(),
   'kolam': KolamKind(),
   'girih': GirihKind(),
