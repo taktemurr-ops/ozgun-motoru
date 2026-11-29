@@ -156,7 +156,7 @@ void main() {
         ebruShare = (png, text) async => shared = png;
         final rules = ozgunRulesFor('oyun-ebru-sanati', 'ebru-sanati');
         final gl = rules.build(LevelPlanner(gameId: rules.gameId, optionalMechanics: const []).spec(lang == 'tr' ? 6 : 2));
-        final l = ((gl.puzzle as OLevel).puzzle as EbruSanatiPuzzle).lesson;
+        final l = (gl.puzzle.puzzle as EbruSanatiPuzzle).lesson;
         final out = <RoundResult>[];
         await tester.pumpWidget(MaterialApp(
           theme: ThemeData.dark(),
@@ -185,8 +185,10 @@ void main() {
               await gest.up();
             default:
               // Çubuk ve taraklar: işaretli noktadan geçen, ok yönünde sürükleme.
-              final a = at(g.x - g.a[2] * 25, g.y - g.a[3] * 25);
-              final b = at(g.x + g.a[2] * 25, g.y + g.a[3] * 25);
+              // Taraklarda yalnız yön önemli: tekne ortasından geçen sürükleme.
+              final px = s.kind == EStep.cubuk ? g.x : kTrayW / 2, py = s.kind == EStep.cubuk ? g.y : kTrayH / 2;
+              final a = at(px - g.a[2] * 25, py - g.a[3] * 25);
+              final b = at(px + g.a[2] * 25, py + g.a[3] * 25);
               final gest = await tester.startGesture(a);
               for (var i = 1; i <= 10; i++) {
                 await gest.moveTo(Offset.lerp(a, b, i / 10)!);

@@ -546,7 +546,12 @@ class _EbruSanatiViewState extends State<EbruSanatiView> with SingleTickerProvid
 
   void _paint(Canvas c) {
     _paintMarble(c, cur, false);
-    if (!free) _paintGuide(c);
+    if (!free) {
+      c.save();
+      c.clipRect(const Rect.fromLTWH(0, 0, kTrayW, kTrayH));
+      _paintGuide(c);
+      c.restore();
+    }
     final a = dragStart, b = dragNow;
     if (a != null && b != null) {
       if (path.length > 2) {

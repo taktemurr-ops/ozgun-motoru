@@ -88,7 +88,11 @@ Widget _host(Widget child, String lang) => RepaintBoundary(
             fontFamilyFallback: const ['NotoArabic', 'NotoCJK'],
             extensions: [StudioLook.fromSeed(const Color(0xFF2E5E8C))]),
         home: Scaffold(
-          body: SafeArea(child: Directionality(textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr, child: child)),
+          body: DecoratedBox(
+            decoration: const BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B2347), Color(0xFF2B3C78)])),
+            child: SafeArea(child: Directionality(textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr, child: child)),
+          ),
         ),
       ),
     );
@@ -122,7 +126,8 @@ Future<void> _play(WidgetTester t, EbruLesson l, int upto) async {
       }
       await gest.up();
     } else {
-      final a = at(g.x - g.a[2] * 25, g.y - g.a[3] * 25), b = at(g.x + g.a[2] * 25, g.y + g.a[3] * 25);
+      final px = s.kind == EStep.cubuk ? g.x : kTrayW / 2, py = s.kind == EStep.cubuk ? g.y : kTrayH / 2;
+      final a = at(px - g.a[2] * 25, py - g.a[3] * 25), b = at(px + g.a[2] * 25, py + g.a[3] * 25);
       final gest = await t.startGesture(a);
       for (var i = 1; i <= 10; i++) {
         await gest.moveTo(Offset.lerp(a, b, i / 10)!);
@@ -150,7 +155,7 @@ void main() {
         for (final lv in dev.$1 == 't' ? const [10] : levels) {
           final rules = ozgunRulesFor('oyun-ebru-sanati', 'ebru-sanati');
           final gl = rules.build(LevelPlanner(gameId: rules.gameId, optionalMechanics: const []).spec(lv));
-          final l = ((gl.puzzle as OLevel).puzzle as EbruSanatiPuzzle).lesson;
+          final l = (gl.puzzle.puzzle as EbruSanatiPuzzle).lesson;
           await t.pumpWidget(_host(OzgunStage(ctx: _ctx(gl, lang), rules: rules), lang));
           await t.pump(const Duration(milliseconds: 300));
           final tag = 'ebru-sanati_${lang}_L${lv}_${dev.$1}';
