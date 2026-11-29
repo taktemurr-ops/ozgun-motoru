@@ -85,7 +85,9 @@ Widget _host(Widget child, String lang) => RepaintBoundary(
             fontFamily: 'Roboto',
             fontFamilyFallback: const ['NotoArabic', 'NotoCJK'],
             extensions: [StudioLook.fromSeed(const Color(0xFF8A5A36))]),
+        // Merkezin oyun ekranı gibi koyu zemin (studio-core play.dart: StudioLook.base).
         home: Scaffold(
+          backgroundColor: StudioLook.fromSeed(const Color(0xFF8A5A36)).base,
           body: SafeArea(child: Directionality(textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr, child: child)),
         ),
       ),
