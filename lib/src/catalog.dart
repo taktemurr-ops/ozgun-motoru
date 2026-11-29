@@ -1,5 +1,6 @@
 import 'core.dart';
 import 'kinds/asik.dart';
+import 'kinds/ebru2.dart';
 import 'kinds/access.dart';
 import 'kinds/atelier.dart';
 import 'kinds/craft.dart';
@@ -50,6 +51,7 @@ const Map<String, OzgunKind> kOzgunKinds = {
   'minyatur': MinyaturKind(),
   'kagit-oyma': KagitOymaKind(),
   'kina': KinaKind(),
+  'ebru-sanati': EbruSanatiKind(),
 };
 
 OzgunRules ozgunRulesFor(String gameId, String kind) => ozgunRules(gameId, kOzgunKinds[kind]!);
