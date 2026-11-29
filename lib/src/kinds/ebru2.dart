@@ -679,8 +679,7 @@ class _EbruSanatiViewState extends State<EbruSanatiView> with SingleTickerProvid
     return OScreen(
       bar: OBar(
         lang: lang,
-        left: free ? '' : styleName,
-        status: free ? ebT(lang, 'es_free') : ebT(lang, 'es_step', {'n': math.min(step + 1, total), 'm': total}),
+        status: free ? ebT(lang, 'es_free') : '$styleName · ${ebT(lang, 'es_step', {'n': math.min(step + 1, total), 'm': total})}',
         onUndo: (free ? fsnaps.isEmpty : snaps.isEmpty) || ended ? null : _undo,
         onReset: ended ? null : _reset,
         onHint: free || done || ended ? null : _hint,
